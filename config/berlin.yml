@@ -1094,3 +1094,71 @@ scrapers:
         match: false
     fetcher:
       type: static
+
+  - name: Kesselhaus
+    url: "https://www.kesselhaus.net/en/calendar?t=90"
+    item: div.scrollable-content > div.item
+    fields:
+      - name: "type"
+        value: "concert"
+      - name: "city"
+        value: "Berlin"
+      - name: "country"
+        value: "Germany"
+      - name: "sourceUrl"
+        value: "https://www.kesselhaus.net/"
+      - name: url
+        type: url
+        location:
+          - selector: a
+            attr: href
+      - name: date
+        type: date
+        date_location: "UTC"
+        components:
+          - covers:
+              year: true
+              month: true
+              day: true
+              time: true
+            location:
+              selector: time
+              attr: datetime
+            layout:
+              - "2006-01-02T15:04:05.000Z"
+      - name: title
+        type: text
+        location:
+          - selector: span.title
+          - selector: div.label > span
+            child_index: 2
+        separator: " - "
+      - name: imageUrl
+        type: text
+        location:
+          - selector: snip-file-preview > div > div.wrapper
+            attr: style
+            regex_extract:
+              exp: "http[^)]+"
+      - name: comment
+        type: text
+        can_be_empty: true
+        location:
+          - selector: span.subtitle
+            # examples: ['Blues, Rock, Soul', The most popular 90s party in Berlin!, '- berlin''s Central and Eastern European artists', '- berlin''s Central and Eastern European artists']
+      - name: location
+        type: text
+        location:
+          - selector: span.location
+            # examples: [Soda Biergarten, Kesselhaus, Kesselhaus & Maschinenhaus, Maschinenhaus]
+      - name: eventCategory
+        type: text
+        location:
+          - selector: span.category
+            # examples: [Concert, Dance Battle, Party, Reading]
+    fetcher:
+      type: dynamic
+      page_load_wait_ms: 2000 # optional. Defaults to 2000 ms
+    interaction:
+      - type: scroll # scroll to the bottom of a page
+        delay: 2000 # milliseconds that the scraper waits after triggering the scroll. Default is 500
