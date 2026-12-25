@@ -1094,3 +1094,50 @@ scrapers:
         match: false
     fetcher:
       type: static
+
+  - name: Donau115
+    url: https://www.donau115.de/
+    item: ul.events-list li.event-detail
+    fields:
+      - name: "type"
+        value: "concert"
+      - name: "city"
+        value: "Berlin"
+      - name: "country"
+        value: "Germany"
+      - name: "sourceUrl"
+        value: "https://www.kesselhaus.net/"
+      - name: title
+        location:
+          - selector: .event-band
+      - name: comment
+        location:
+          - selector: .event-description
+      - name: date
+        type: date
+        components:
+          - covers:
+              day: true
+              month: true
+              year: true
+            location:
+              attr: id
+            layout:
+              - "detail-20060102"
+          - covers:
+              time: true
+            location:
+              default: "19:30"
+            layout: ["15:04"]
+        date_location: "Europe/Berlin"
+      - name: imageUrl
+        type: url
+        location:
+          - selector: img
+            attr: src
+      - name: url
+        type: url
+        value: https://www.kesselhaus.net/
+    fetcher:
+      type: "dynamic"
+      page_load_wait_ms: 2000
