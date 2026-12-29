@@ -213,9 +213,9 @@ scrapers:
           selector: div.row.sk_indent.gig.xs-card > div.col-xs-12.col-sm-8.col-md-7.card > div.hidden-xs > div.tickets > a.boxoffice.ticket_link.information
           attr: href
 
-  - name: ABCClub
-    url: https://dclub.ch/agenda/?place=abc
-    item: div.dclub-agenda > div.date_container > div.events_container > div.event
+  - name: ABCDClub
+    url: https://dclub.ch/agenda
+    item: div.row
     fields:
       - name: "type"
         value: "concert"
@@ -223,159 +223,69 @@ scrapers:
         value: "Lausanne"
       - name: country
         value: Switzerland
-      - name: "location"
-        value: "ABC Club"
       - name: "sourceUrl"
-        value: "https://dclub.ch/agenda/?place=abc"
-      - name: style
-        type: text
+        value: "https://dclub.ch/"
+      - name: "location"
         location:
-          selector: div.info > div.details > p.style
-      - name: locationTag
-        type: text
-        location:
-          selector: div.place-image > img
-          attr: class
-      - name: url
-        type: url
-        location:
-          selector: a.main
-          attr: href
-      - name: imageUrl
-        type: url
-        can_be_empty: true
-        location:
-          selector: a.image > img
-          attr: src
-      - name: title
-        type: text
-        location:
-          - selector: header.dtitle
-            entire_subtree: true
-          - selector: div.header > .artist
-            entire_subtree: true
-            all_nodes: true
-            separator: ", "
-        separator: " - "
+          - selector: span.row-date > img.venue
+            attr: alt
+        transform:
+          - type: regex-replace
+            regex: ABC
+            replace: "ABC Club"
       - name: date
         type: date
         components:
           - covers:
-              day: true
-              month: true
               year: true
+              month: true
+              day: true 
             location:
-              selector: a.main
-              attr: href
-              regex_extract:
-                exp: "[0-9]{8}"
-            layout: ["20060102"]
+              attr: data-ymd
+            layout:
+              - "20060102"
           - covers:
-              time: true
+              time: true 
             location:
-              selector: div.details > p.door
-            layout: ["Porte: 15:04"]
+              selector: span.row-main:nth-child(4) > span.row-time
+            layout:
+              - "15:04"
         date_location: "Europe/Berlin"
         date_language: "fr_FR"
-      - name: comment
-        type: text
-        on_subpage: "url"
-        can_be_empty: true
-        location:
-          selector: div.dclub-date-content > div > p
-    filters:
-      # we want all non-empty imageUrls. match: false and exp: "" would not work here.
-      - field: imageUrl
-        exp: ".+"
-        match: true
-      # we want all events that are tagged with "abc". However, we cannot use
-      # match: true and exp: "abc" because this would behave like an 'or' condition
-      # together with the previous filter. Hence, we have to 'invert' the logic.
-      - field: locationTag
-        exp: "dclub"
-        match: false
-
-  - name: DClub
-    url: https://dclub.ch/agenda/?place=d-club
-    item: div.dclub-agenda > div.date_container > div.events_container > div.event
-    fields:
-      - name: "type"
-        value: "concert"
-      - name: "city"
-        value: "Lausanne"
-      - name: country
-        value: Switzerland
-      - name: "location"
-        value: "D! Club"
-      - name: "sourceUrl"
-        value: "https://dclub.ch/agenda/?place=d-club"
-      - name: style
-        type: text
-        location:
-          selector: div.info > div.details > p.style
       - name: url
         type: url
         location:
-          selector: a.main
-          attr: href
+          - selector: a.row-link
+            attr: href
+            # examples: [/soiree/pulse-it-29-12-2026, /soiree/original-players-30-12-2026, /soiree/nye-urban-blast-31-12-2026, /soiree/girl-power-happy-new-year-01-01-2027]
       - name: imageUrl
         type: url
-        can_be_empty: true
         location:
-          selector: a.image > img
-          attr: src
+          - selector: span.row-thumb:nth-child(3) > img
+            attr: src
+            # examples: ['/_next/image?url=https%3A%2F%2Fdclub.ch%2Fwp-content%2Fuploads%2F2026%2F12%2F1ddca431-1471-4d46-b48a-3ef36d9b795f-300x157.jpg&w=2048&q=75', '/_next/image?url=https%3A%2F%2Fdclub.ch%2Fwp-content%2Fuploads%2F2026%2F12%2Fd0044d12-45a9-4400-9740-087dbcfeeab8-300x169.jpg&w=2048&q=75', '/_next/image?url=https%3A%2F%2Fdclub.ch%2Fwp-content%2Fuploads%2F2026%2F11%2F2026-12-31_NYE_V5-300x157.jpeg&w=2048&q=75', '/_next/image?url=https%3A%2F%2Fdclub.ch%2Fwp-content%2Fuploads%2F2026%2F11%2F2027-01-01_Banner_7-300x157.jpeg&w=2048&q=75']
       - name: title
         type: text
         location:
-          - selector: header.dtitle
-            entire_subtree: true
-          - selector: div.header > .artist
-            entire_subtree: true
-            all_nodes: true
-            separator: ", "
-        separator: " - "
-      - name: date
-        type: date
-        components:
-          - covers:
-              day: true
-              month: true
-              year: true
-            location:
-              selector: a.main
-              attr: href
-              regex_extract:
-                exp: "[0-9]{8}"
-            layout: ["20060102"]
-          - covers:
-              time: true
-            location:
-              selector: div.details > p.door
-            layout: ["Porte: 15:04"]
-        date_location: "Europe/Berlin"
-        date_language: "fr_FR"
-      - name: locationTag
+          - selector: span.row-main:nth-child(4) > span.row-title:nth-child(2)
+            # examples: [PULSE IT, Original Players, NYE URBAN BLAST, Alex Nantaya · Rōse · Deb McCormick · Elina]
+          - selector: span.row-main:nth-child(4) > span.row-sub:nth-child(3)
+            # examples: [Lee Gendary · Ghetto Po · Volta, Vincz Lee · Wild Pich · Dj Klash · The Jocker · Kiff One · Dj Vidy · Dj Rafal · Maximarcus · Lil Kev · Kemuel, 'GIRL POWER: HAPPY NEW YEAR', Wild Pich · Lil Kev · Em-ty]
+        separator: " "
+      - name: style
         type: text
         location:
-          selector: div.place-image > img
-          attr: class
+          - selector: span.row-main:nth-child(4) > span.row-badges:nth-child(4) > span.badge.style
+            # examples: [Électronique, Électronique, Urbain, Électronique]
+        can_be_empty: true
       - name: comment
         type: text
-        on_subpage: "url"
-        can_be_empty: true
+        on_subpage: url
         location:
-          selector: div.dclub-date-content > div > p
-    filters:
-      # we want all non-empty imageUrls. match: false and exp: "" would not work here.
-      - field: imageUrl
-        exp: ".+"
-        match: true
-      # we want all events that are tagged with "dclub". However, we cannot use
-      # match: true and exp: "dclub" because this would behave like an 'or' condition
-      # together with the previous filter. Hence, we have to 'invert' the logic.
-      - field: locationTag
-        exp: "abc"
-        match: false
+          - selector: p.sheet-desc
+        can_be_empty: true
+    fetcher:
+      type: static
 
   - name: Docks
     url: https://www.docks.ch/programme/
